@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Тетрис</title>
+<style>
+body{margin:0;background:#111;color:white;text-align:center;font:20px sans-serif}canvas{border:3px solid;margin-top:10px}
+</style>
+<h2>Тетрис — <span>0</span></h2><canvas width="240" height="400"></canvas>
+<script>
+let c=document.querySelector('canvas'),x=c.getContext('2d'),a=Array.from({length:20},()=>Array(12).fill(0)),p,n=0;
+let S=['1111','111,010','110,011','011,110','11,11','100,111','001,111'];
+function newP(){p={m:S[Math.random()*7|0].split(',').map(r=>[...r].map(Number)),x:4,y:0,c:`hsl(${Math.random()*360},80%,55%)`};if(hit())a.forEach(r=>r.fill(0)),n=0}
+function hit(dx=0,dy=0,m=p.m){return m.some((r,y)=>r.some((v,x)=>v&&(a[y+p.y+dy]?.[x+p.x+dx]??1)))}
+function move(dx){if(!hit(dx))p.x+=dx}
+function turn(){let m=p.m[0].map((_,i)=>p.m.map(r=>r[i]).reverse());if(!hit(0,0,m))p.m=m}
+function down(){if(!hit(0,1))return p.y++;p.m.forEach((r,y)=>r.forEach((v,z)=>v&&(a[y+p.y][z+p.x]=p.c)));a=a.filter(r=>r.some(v=>!v));while(a.length<20)a.unshift(Array(12).fill(0));n++;document.querySelector('span').textContent=n;newP()}
+function paint(m,X=0,Y=0,C){m.forEach((r,y)=>r.forEach((v,z)=>{if(v){x.fillStyle=C||v;x.fillRect((z+X)*20,(y+Y)*20,19,19)}}))}function draw(){x.fillStyle='#111';x.fillRect(0,0,240,400);paint(a);paint(p.m,p.x,p.y,p.c);requestAnimationFrame(draw)}
+onkeydown=e=>({ArrowLeft:()=>move(-1),ArrowRight:()=>move(1),ArrowUp:turn,ArrowDown:down,' ':()=>{while(!hit(0,1))p.y++;down()}}[e.key]?.());newP();draw();setInterval(down,500)
+</script>
